@@ -1,0 +1,20 @@
+{% load static %}
+<nav class="bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                <span class="text-white font-bold text-lg">Sistem Absensi Sekolah</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span class="text-blue-100 text-sm">{{ user.get_full_name|default:user.username }}</span>
+                <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded-full">
+                    {% if user.is_staff %}Guru{% else %}Murid{% endif %}
+                </span>
+                <a href="{% url 'logout' %}" class="text-blue-100 hover:text-white text-sm font-medium transition">Logout</a>
+            </div>
+        </div>
+    </div>
+</nav>

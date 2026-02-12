@@ -1,0 +1,95 @@
+{% extends 'absensi/base.html' %}
+
+{% block title %}Dashboard Murid - Sistem Absensi{% endblock %}
+
+{% block content %}
+{% include 'absensi/navbar.html' %}
+
+<div class="max-w-4xl mx-auto p-6 mt-6">
+    {% if messages %}
+    {% for message in messages %}
+    <div class="mb-4 p-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% elif message.tags == 'warning' %}bg-yellow-50 text-yellow-700 border border-yellow-200{% elif message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200{% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Halo, {{ user.get_full_name|default:user.username }}!</h1>
+        <p class="text-gray-500">{{ today|date:"l, d F Y" }}</p>
+    </div>
+
+    <!-- Status Hari Ini -->
+    <div class="bg-white rounded-xl shadow-md border border-blue-100 p-6 mb-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Status Hari Ini</h2>
+        {% if absensi_hari_ini %}
+        <div class="flex items-center space-x-4">
+            <div>
+                {% if absensi_hari_ini.status_kehadiran == 'hadir' %}
+                <span class="inline-flex px-4 py-2 rounded-full text-sm font-semibold bg-green-100 text-green-700">Hadir</span>
+                {% elif absensi_hari_ini.status_kehadiran == 'terlambat' %}
+                <span class="inline-flex px-4 py-2 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-700">Terlambat</span>
+                {% else %}
+                <span class="inline-flex px-4 py-2 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">Izin</span>
+                {% endif %}
+            </div>
+            <div class="text-sm text-gray-600">
+                <p>Waktu: {{ absensi_hari_ini.waktu|time:"H:i" }} WIB</p>
+                {% if absensi_hari_ini.status_kehadiran == 'izin' %}
+                <p>Jenis: {{ absensi_hari_ini.get_jenis_izin_display }}</p>
+                <p>Persetujuan:
+                    {% if absensi_hari_ini.status_persetujuan == 'menunggu' %}
+                    <span class="text-blue-600 font-medium">Menunggu</span>
+                    {% elif absensi_hari_ini.status_persetujuan == 'disetujui' %}
+                    <span class="text-green-600 font-medium">Disetujui</span>
+                    {% else %}
+                    <span class="text-red-600 font-medium">Ditolak</span>
+                    {% endif %}
+                </p>
+                {% endif %}
+                {% if absensi_hari_ini.alasan %}
+                <p>Alasan: {{ absensi_hari_ini.alasan }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-gray-500 mb-4">Anda belum melakukan absensi hari ini.</p>
+            <a href="{% url 'absensi_create' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-md hover:shadow-lg">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+                Absen Sekarang
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Statistik Bulan Ini -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-xl shadow-md border border-green-100 p-5 text-center">
+            <p class="text-sm text-gray-500 mb-1">Hadir</p>
+            <p class="text-3xl font-bold text-green-600">{{ total_hadir }}</p>
+            <p class="text-xs text-gray-400 mt-1">bulan ini</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md border border-yellow-100 p-5 text-center">
+            <p class="text-sm text-gray-500 mb-1">Terlambat</p>
+            <p class="text-3xl font-bold text-yellow-600">{{ total_terlambat }}</p>
+            <p class="text-xs text-gray-400 mt-1">bulan ini</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md border border-blue-100 p-5 text-center">
+            <p class="text-sm text-gray-500 mb-1">Izin</p>
+            <p class="text-3xl font-bold text-blue-600">{{ total_izin }}</p>
+            <p class="text-xs text-gray-400 mt-1">bulan ini</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex flex-wrap gap-3">
+        {% if not absensi_hari_ini %}
+        <a href="{% url 'absensi_create' %}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition shadow">Absen Sekarang</a>
+        {% endif %}
+        <a href="{% url 'riwayat_absensi' %}" class="px-5 py-2.5 bg-white hover:bg-blue-50 text-blue-600 font-medium rounded-lg transition shadow border border-blue-200">Riwayat Absensi</a>
+    </div>
+</div>
+{% endblock %}

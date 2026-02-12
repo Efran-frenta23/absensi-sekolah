@@ -1,0 +1,116 @@
+{% extends 'absensi/base.html' %}
+
+{% block title %}Detail Izin - Sistem Absensi{% endblock %}
+
+{% block content %}
+{% include 'absensi/navbar.html' %}
+
+<div class="flex min-h-[calc(100vh-64px)]">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-blue-800 text-white flex-shrink-0">
+        <div class="p-6">
+            <h2 class="text-lg font-bold mb-6">Menu Guru</h2>
+            <nav class="space-y-2">
+                <a href="{% url 'dashboard_guru' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-blue-700 text-blue-100 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'approval_list' %}" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-900 text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                    </svg>
+                    <span>Approval Izin</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="mb-4 p-3 rounded-lg text-sm {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% elif message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200{% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <div class="mb-6 flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-gray-800">Detail Izin</h1>
+            <a href="{% url 'approval_list' %}" class="px-4 py-2 bg-white hover:bg-blue-50 text-blue-600 font-medium rounded-lg transition border border-blue-200 text-sm">&larr; Kembali</a>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md border border-blue-100 overflow-hidden">
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-blue-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-800">{{ absensi.user.get_full_name|default:absensi.user.username }}</h2>
+                    <p class="text-sm text-gray-500">{{ absensi.tanggal|date:"l, d F Y" }} - {{ absensi.waktu|time:"H:i" }} WIB</p>
+                </div>
+                <div>
+                    {% if absensi.status_persetujuan == 'disetujui' %}
+                    <span class="inline-flex px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-700">Disetujui</span>
+                    {% elif absensi.status_persetujuan == 'ditolak' %}
+                    <span class="inline-flex px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-700">Ditolak</span>
+                    {% else %}
+                    <span class="inline-flex px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-700">Menunggu</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Detail -->
+            <div class="p-6 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-sm text-gray-500">Jenis Izin</p>
+                        <p class="font-medium text-gray-800">{{ absensi.get_jenis_izin_display }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">Username</p>
+                        <p class="font-medium text-gray-800">{{ absensi.user.username }}</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">Alasan</p>
+                    <div class="bg-gray-50 rounded-lg p-4 text-gray-700">{{ absensi.alasan }}</div>
+                </div>
+
+                {% if absensi.bukti %}
+                <div>
+                    <p class="text-sm text-gray-500 mb-2">Bukti</p>
+                    <div class="border border-blue-200 rounded-lg overflow-hidden inline-block">
+                        <a href="{{ absensi.bukti.url }}" target="_blank">
+                            <img src="{{ absensi.bukti.url }}" alt="Bukti izin" class="max-w-md max-h-96 object-contain">
+                        </a>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Klik gambar untuk melihat ukuran penuh</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            {% if absensi.status_persetujuan == 'menunggu' %}
+            <div class="px-6 py-4 border-t border-blue-100 bg-gray-50 flex items-center space-x-3">
+                <form method="post" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="disetujui">
+                    <button type="submit" class="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition shadow">
+                        Setujui
+                    </button>
+                </form>
+                <form method="post" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="ditolak">
+                    <button type="submit" class="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition shadow">
+                        Tolak
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+{% endblock %}
